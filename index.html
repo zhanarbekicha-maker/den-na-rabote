@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Күн жұмыста · День на работе — Темиртау</title>
+<meta name="claude:search" content="Лёгкий веб-инструмент для подростков и взрослых 14–45 лет в Темиртау: по профильным предметам, интересам и свободному времени подбирает безопасную пробу у местного работодателя, а также кружки и курсы (например, английский) для подготовки (экскурсия, день на работе, задача, волонтёрство), готовит сообщение и считает реальные контакты. Интерфейс на казахском, русском, английском, турецком и китайском, работает на недорогом Android. Хакатон YOUTHERA 2026, тестовые данные.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1b2320;--mut:#5b6a64;--ac:#0b7a5c;--acx:#fff;--bd:#d9dfdb;--warn:#fff4d6;--warnx:#5a4300;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1b2420;--tx:#e8eeea;--mut:#9fb0a8;--ac:#3ecf9f;--acx:#06251b;--bd:#2d3b35;--warn:#3a3014;--warnx:#f3dc9a}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b2420;--tx:#e8eeea;--mut:#9fb0a8;--ac:#3ecf9f;--acx:#06251b;--bd:#2d3b35;--warn:#3a3014;--warnx:#f3dc9a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:1.35rem;margin:.2em 0}h2{font-size:1.05rem;margin:.2em 0 .6em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+.mut{color:var(--mut);font-size:.9rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block}
+button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.warn{background:var(--warn);color:var(--warnx);border-radius:10px;padding:10px;font-size:.88rem}
+.tag{display:inline-block;font-size:.78rem;border:1px solid var(--bd);border-radius:6px;padding:1px 7px;margin-right:4px;color:var(--mut)}
+select{font:inherit;min-height:44px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px}
+textarea{width:100%;min-height:130px;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px}
+input[type=text]{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.big{font-size:1.8rem;font-weight:700;color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 id="h1"></h1><select id="lg" onchange="setLang(this.value)" aria-label="Language"><option value="ru">Русский</option><option value="kk">Қазақша</option><option value="en">English</option><option value="tr">Türkçe</option><option value="zh">中文</option></select></div>
+<p class="mut" id="sub"></p>
+<div class="warn" id="warn"></div>
+<div id="app"></div>
+<div class="card" id="metric"></div>
+<p class="mut" id="foot"></p>
+</main>
+<script>
+var T={
+ru:{h1:"День на работе · Темиртау",sub:"Выбери, что хочешь попробовать, и мы подберём безопасную пробу у местного работодателя. Ты сам напишешь им — шаблон готов.",
+warn:"Демо-версия: организации и слоты — тестовые данные, не реальные предложения. Мы не просим телефон, школу и фамилию.",
+s1:"1. Расскажи о себе",grade:"Класс",ints:"Что интересно (выбери 1–3)",hrs:"Сколько часов на пробу",from:"от",to:"до",find:"Подобрать",
+s2:"2. Подходящие места",none:"Ничего не подошло: попробуй больше часов или другой интерес.",why:"Почему подходит",pick:"Выбрать",
+s3:"3. Напиши им",name:"Твоё имя (только имя)",copy:"Скопировать",wa:"Открыть в WhatsApp",copied:"Скопировано",
+sent:"Я отправил(а) сообщение",s4:"Мой путь",st:["Выбрал(а)","Отправил(а)","Получил(а) ответ","Был(а) на пробе"],
+mt:"Метрика",mdef:"Число реальных контактов школьника с местной возможностью (отправленные сообщения и пробы)",
+base:"Исходное значение: 0 контактов на школьника до продукта (замер на 3+ тестовых пользователях)",target:"Цель: ≥1 контакт у 2 из 3 тестовых школьников",
+now:"Контактов на этом устройстве",reset:"Сбросить",
+foot:"Уехать — тоже нормальный выбор: цель — чтобы решение опиралось на реальные возможности.",
+fmt:{tour:"экскурсия",day:"день на работе",task:"задача",vol:"волонтёрство"},hh:"ч",
+int:{tech:"Технологии",ind:"Производство",med:"Медицина",media:"Медиа",food:"Еда и сервис",edu:"Обучение детей"},
+msg:function(n,g,o,f,h){return "Здравствуйте! Меня зовут "+(n||"…")+", я учусь в "+g+" классе в Темиртау. Мне интересно: "+o+". Можно ли попробовать формат «"+f+"» (около "+h+" ч) в выходной день? Родители в курсе. Спасибо!"}},
+kk:{h1:"Жұмыстағы күн · Теміртау",sub:"Нені байқағың келетінін таңда, біз жергілікті жұмыс берушіден қауіпсіз сынақ табамыз. Оларға өзің жазасың — үлгі дайын.",
+warn:"Демо-нұсқа: ұйымдар мен уақыттар — тест деректері, нақты ұсыныс емес. Телефон, мектеп және тегіңді сұрамаймыз.",
+s1:"1. Өзің туралы",grade:"Сынып",ints:"Не қызықты (1–3 таңда)",hrs:"Сынаққа қанша сағат",from:"бастап",to:"дейін",find:"Іріктеу",
+s2:"2. Сәйкес орындар",none:"Ештеңе сәйкес келмеді: сағатты көбейтіп немесе басқа қызығушылықты таңда.",why:"Неге сәйкес",pick:"Таңдау",
+s3:"3. Оларға жаз",name:"Атың (тек аты)",copy:"Көшіру",wa:"WhatsApp-та ашу",copied:"Көшірілді",
+sent:"Хабарламаны жібердім",s4:"Менің жолым",st:["Таңдадым","Жібердім","Жауап алдым","Сынақта болдым"],
+mt:"Метрика",mdef:"Оқушының жергілікті мүмкіндікпен нақты байланыс саны (жіберілген хабарлама және сынақтар)",
+base:"Бастапқы мән: өнімге дейін 0 байланыс (3+ тест пайдаланушыда өлшеу)",target:"Мақсат: 3 тест оқушының 2-сінде ≥1 байланыс",
+now:"Осы құрылғыдағы байланыс",reset:"Тазалау",
+foot:"Кету де қалыпты таңдау: мақсат — шешім нақты мүмкіндіктерге сүйенуі.",
+fmt:{tour:"экскурсия",day:"жұмыстағы күн",task:"тапсырма",vol:"еріктілік"},hh:"сағ",
+int:{tech:"Технология",ind:"Өндіріс",med:"Медицина",media:"Медиа",food:"Тағам және қызмет",edu:"Балаларға оқыту"},
+msg:function(n,g,o,f,h){return "Сәлеметсіз бе! Менің атым "+(n||"…")+", Теміртауда "+g+"-сыныпта оқимын. Маған қызық: "+o+". Демалыс күні «"+f+"» форматын (шамамен "+h+" сағ) байқап көруге бола ма? Ата-анам білейді. Рахмет!"}},
+en:{h1:"A Day at Work · Temirtau",sub:"Pick what you want to try and we'll match you with a safe trial at a local employer. You write to them yourself: the message is ready.",
+warn:"Demo: organizations and slots are test data, not real offers. We don't ask for your phone, school or surname.",
+s1:"1. About you",grade:"Grade",ints:"What interests you (pick 1–3)",hrs:"Hours for a trial",from:"from",to:"to",find:"Find matches",
+s2:"2. Matching places",none:"Nothing matched: widen the hours or pick another interest.",why:"Why it fits",pick:"Choose",
+s3:"3. Write to them",name:"Your first name only",copy:"Copy",wa:"Open in WhatsApp",copied:"Copied",
+s4:"My path",st:["Chose","Sent message","Got a reply","Did the trial"],
+mt:"Metric",mdef:"Number of real contacts between a student and a local opportunity (messages sent and trials)",
+base:"Baseline: 0 contacts per student before the product (measured on 3+ test users)",target:"Target: ≥1 contact for 2 of 3 test students",now:"Contacts on this device",reset:"Reset",
+foot:"Leaving is also a fine choice: the goal is that the decision rests on real opportunities.",
+fmt:{tour:"tour",day:"day at work",task:"task",vol:"volunteering"},hh:"h",
+int:{tech:"Technology",ind:"Industry",med:"Medicine",media:"Media",food:"Food & service",edu:"Teaching kids"},
+msg:function(n,g,o,f,h){return "Hello! My name is "+(n||"…")+", I'm in grade "+g+" in Temirtau. I'm interested in: "+o+". Could I try \""+f+"\" (about "+h+" h) on a weekend? My parents know. Thank you!"}},
+tr:{h1:"İş Başında Bir Gün · Temirtau",sub:"Denemek istediğini seç, sana yerel bir işverende güvenli bir deneme bulalım. Onlara kendin yazarsın: mesaj hazır.",
+warn:"Demo: kurumlar ve saatler test verisidir, gerçek teklif değildir. Telefon, okul ve soyadı istemiyoruz.",
+s1:"1. Kendin hakkında",grade:"Sınıf",ints:"İlgi alanın (1–3 seç)",hrs:"Deneme için saat",from:"en az",to:"en çok",find:"Eşleştir",
+s2:"2. Uygun yerler",none:"Eşleşme yok: saat aralığını genişlet veya başka ilgi seç.",why:"Neden uygun",pick:"Seç",
+s3:"3. Onlara yaz",name:"Sadece adın",copy:"Kopyala",wa:"WhatsApp'ta aç",copied:"Kopyalandı",
+s4:"Yolum",st:["Seçtim","Mesaj gönderdim","Yanıt aldım","Denemeye gittim"],
+mt:"Metrik",mdef:"Öğrencinin yerel bir fırsatla gerçek temas sayısı (gönderilen mesajlar ve denemeler)",
+base:"Başlangıç: üründen önce öğrenci başına 0 temas (3+ test kullanıcısında ölçüm)",target:"Hedef: 3 test öğrencisinden 2'sinde ≥1 temas",now:"Bu cihazdaki temas",reset:"Sıfırla",
+foot:"Ayrılmak da normal bir tercih: amaç, kararın gerçek fırsatlara dayanması.",
+fmt:{tour:"gezi",day:"iş başında gün",task:"görev",vol:"gönüllülük"},hh:"sa",
+int:{tech:"Teknoloji",ind:"Üretim",med:"Tıp",media:"Medya",food:"Yemek ve hizmet",edu:"Çocuk eğitimi"},
+msg:function(n,g,o,f,h){return "Merhaba! Adım "+(n||"…")+", Temirtau'da "+g+". sınıfa gidiyorum. İlgimi çeken: "+o+". Hafta sonu «"+f+"» (yaklaşık "+h+" saat) deneyebilir miyim? Ailem haberdar. Teşekkürler!"}},
+zh:{h1:"工作体验日 · 捷米尔套",sub:"选择想尝试的方向，我们为你匹配本地雇主的安全体验。由你亲自联系他们，信息已写好。",
+warn:"演示版：机构和时段均为测试数据，并非真实邀请。我们不要求电话、学校和姓氏。",
+s1:"1. 关于你",grade:"年级",ints:"感兴趣的方向（选1–3个）",hrs:"体验时长（小时）",from:"最少",to:"最多",find:"开始匹配",
+s2:"2. 合适的地方",none:"没有匹配：请放宽时长或换个兴趣。",why:"为什么合适",pick:"选择",
+s3:"3. 联系他们",name:"只填名字",copy:"复制",wa:"在WhatsApp中打开",copied:"已复制",
+s4:"我的进度",st:["已选择","已发消息","已收到回复","已完成体验"],
+mt:"指标",mdef:"学生与本地机会的真实联系数（已发消息和体验次数）",
+base:"基线：使用前每位学生0次联系（在3名以上测试用户中测量）",target:"目标：3名测试学生中有2名至少1次联系",now:"本设备上的联系数",reset:"重置",
+foot:"离开也是正常的选择：目标是让决定基于真实的机会。",
+fmt:{tour:"参观",day:"工作体验日",task:"任务",vol:"志愿活动"},hh:"小时",
+int:{tech:"科技",ind:"工业",med:"医疗",media:"媒体",food:"餐饮服务",edu:"儿童教育"},
+msg:function(n,g,o,f,h){return "您好！我叫"+(n||"…")+"，在捷米尔套读"+g+"年级。我对以下方向感兴趣："+o+"。周末我可以体验「"+f+"」（约"+h+"小时）吗？家长知情。谢谢！"}}
+};
+var R=[
+["Металлургический комбинат|Металлургия комбинаты|Steel plant","Металлург-инженер, лаборант-химик, оператор ЧПУ|Инженер-металлург, химик-зертханашы, ЧПУ операторы|Metallurgist, lab chemist, CNC operator","tour","ind,tech,chem",3,8],
+["IT-студия|IT-студия|IT studio","Тестировщик, веб-разработчик, UX-дизайнер|Тестілеуші, веб-әзірлеуші, UX-дизайнер|QA tester, web developer, UX designer","day","tech,media",5,9],
+["Поликлиника|Емхана|Clinic","Врач, медсестра/медбрат, фельдшер|Дәрігер, мейірбике, фельдшер|Doctor, nurse, paramedic","tour","med",3,9],
+["Городская газета|Қалалық газет|City newspaper","Журналист, редактор, фотограф|Журналист, редактор, фотограф|Journalist, editor, photographer","task","media",10,8],
+["Пекарня|Наубайхана|Bakery","Технолог пищевого производства, пекарь|Тағам өндірісінің технологы, наубайшы|Food technologist, baker","day","food,chem",5,9],
+["Кружок робототехники|Робототехника үйірмесі|Robotics club","Педагог допобразования, инженер-робототехник|Қосымша білім педагогі, робототехник-инженер|Youth educator, robotics engineer","vol","edu,tech",10,7],
+["Автосервис|Автосервис|Car service","Автомеханик, диагност|Автомеханик, диагност|Car mechanic, diagnostician","day","ind,tech",5,9],
+["Молодёжный центр|Жастар орталығы|Youth center","Молодёжный менеджер, SMM-специалист|Жастар менеджері, SMM маманы|Youth manager, SMM specialist","vol","edu,media",20,7],
+["Аптека|Дәріхана|Pharmacy","Провизор, фармацевт|Провизор, фармацевт|Pharmacist, pharmacy technician","day","med,chem",5,9],
+["Ветеринарная клиника|Ветеринариялық клиника|Vet clinic","Ветеринар, зоотехник|Ветеринар, зоотехник|Veterinarian, animal technician","day","med,agro",5,9],
+["Фермерское хозяйство|Фермерлік шаруашылық|Farm","Агроном, механизатор, зоотехник|Агроном, механизатор, зоотехник|Agronomist, machine operator, livestock specialist","day","agro",10,8],
+["Тепличный комплекс|Жылыжай кешені|Greenhouse","Агроном-овощевод, биотехнолог|Агроном-көкөніс өсіруші, биотехнолог|Crop agronomist, biotechnologist","tour","agro,chem",3,7],
+["Лаборатория воды и почвы|Су және топырақ зертханасы|Water and soil lab","Химик-аналитик, эколог, лаборант|Аналитик-химик, эколог, зертханашы|Analytical chemist, ecologist, lab technician","tour","chem,eco",3,9],
+["Строительная компания|Құрылыс компаниясы|Construction firm","Инженер-строитель, архитектор, сметчик|Құрылыс инженері, сәулетші, смета маманы|Civil engineer, architect, cost estimator","day","build,tech",5,9],
+["Отделение банка|Банк бөлімшесі|Bank branch","Финансовый консультант, экономист|Қаржы кеңесшісі, экономист|Financial advisor, economist","tour","trade,law",3,9],
+["Юридическая консультация|Заң кеңесі|Law office","Юрист, нотариус, помощник судьи|Заңгер, нотариус, судья көмекшісі|Lawyer, notary, judicial assistant","day","law",5,10],
+["Лесничество и экоцентр|Орман шаруашылығы және экоорталық|Forestry and eco center","Эколог, лесничий, биолог|Эколог, орманшы, биолог|Ecologist, forester, biologist","vol","eco,agro",20,8],
+["Центр симуляции медколледжа|Медколледж симуляция орталығы|Med college simulation center","Медбрат, лаборант, фельдшер скорой помощи|Мейіргер, зертханашы, жедел жәрдем фельдшері|Nurse, lab assistant, EMS paramedic","day","med,chem",10,9],
+["Геологоразведка|Геологиялық барлау|Geological survey","Геолог, маркшейдер, геодезист|Геолог, маркшейдер, геодезист|Geologist, mine surveyor, geodesist","tour","ind,build,eco",3,9],
+["Полевая практика на ферме (2 дня)|Фермада далалық тәжірибе (2 күн)|Farm field practice (2 days)","Агроном, зоотехник, агроинженер|Агроном, зоотехник, агроинженер|Agronomist, livestock specialist, agro-engineer","day","agro,chem",24,9],
+["Смена на ТЭЦ|ЖЭО ауысымы|Power plant shift","Энергетик, оператор котельной, инженер КИПиА|Энергетик, қазандық операторы, КИПиА инженері|Power engineer, boiler operator, automation engineer","day","ind,tech",12,10],
+["Бюро переводов|Аударма бюросы|Translation bureau","Переводчик, гид-переводчик, локализатор|Аудармашы, гид-аудармашы, локализатор|Translator, guide-interpreter, localizer","day","lang,law",5,9]];
+var D=R.map(function(r,i){return{id:i+1,n:r[0],p:r[1],f:r[2],t:r[3].split(","),h:r[4],g:r[5]}});
+var SUB={cb:["med","chem","agro","eco"],pm:["tech","ind","build"],it:["tech","media"],hum:["edu","media","law","lang"],ec:["trade","food","law"],geo:["agro","eco","build"]};
+var X={
+ru:{prof:"Профессии",subj:"Профильные предметы (до 2)",s:{cb:"Химия · Биология",pm:"Физика · Математика",it:"Информатика",hum:"Языки · История · Право",ec:"Экономика · Бизнес",geo:"География · Экология"},i:{agro:"Агрономия",chem:"Химия",eco:"Экология",build:"Строительство",trade:"Торговля и финансы",law:"Право"}},
+kk:{prof:"Мамандықтар",subj:"Бейіндік пәндер (2-ге дейін)",s:{cb:"Химия · Биология",pm:"Физика · Математика",it:"Информатика",hum:"Тілдер · Тарих · Құқық",ec:"Экономика · Бизнес",geo:"География · Экология"},i:{agro:"Агрономия",chem:"Химия",eco:"Экология",build:"Құрылыс",trade:"Сауда және қаржы",law:"Құқық"}},
+en:{prof:"Careers",subj:"Profile subjects (up to 2)",s:{cb:"Chemistry · Biology",pm:"Physics · Math",it:"Computer science",hum:"Languages · History · Law",ec:"Economics · Business",geo:"Geography · Ecology"},i:{agro:"Agronomy",chem:"Chemistry",eco:"Ecology",build:"Construction",trade:"Trade & finance",law:"Law"}},
+tr:{prof:"Meslekler",subj:"Alan dersleri (en fazla 2)",s:{cb:"Kimya · Biyoloji",pm:"Fizik · Matematik",it:"Bilişim",hum:"Diller · Tarih · Hukuk",ec:"Ekonomi · İşletme",geo:"Coğrafya · Ekoloji"},i:{agro:"Tarım bilimi",chem:"Kimya",eco:"Ekoloji",build:"İnşaat",trade:"Ticaret ve finans",law:"Hukuk"}},
+zh:{prof:"职业",subj:"选科方向（最多2个）",s:{cb:"化学·生物",pm:"物理·数学",it:"信息学",hum:"语言·历史·法律",ec:"经济·商业",geo:"地理·生态"},i:{agro:"农学",chem:"化学",eco:"生态",build:"建筑",trade:"贸易与金融",law:"法律"}}};
+var FR="бесплатно|тегін|free",PD="платно|ақылы|paid";
+var CR=[
+["Разговорный клуб английского|Ағылшын тілі сөйлесу клубы|English speaking club","club","lang,media,edu",7,FR,"2 р/нед|аптасына 2 рет|2x/week"],
+["Курс подготовки к IELTS|IELTS-ке дайындық курсы|IELTS prep course","course","lang,law,trade",9,PD,"3 р/нед|аптасына 3 рет|3x/week"],
+["Китайский язык для начинающих|Бастаушыларға қытай тілі|Chinese for beginners","course","lang,trade,tech",7,PD,"2 р/нед|аптасына 2 рет|2x/week"],
+["Кружок химии (олимпиадный)|Химия үйірмесі (олимпиадалық)|Chemistry club (olympiad)","club","chem,med,agro",8,FR,"1 р/нед|аптасына 1 рет|1x/week"],
+["Юный медик|Жас медик|Young medic club","club","med,chem",8,FR,"1 р/нед|аптасына 1 рет|1x/week"],
+["Школа юного агронома|Жас агрономдар мектебі|Young agronomist school","club","agro,eco",7,FR,"1 р/нед|аптасына 1 рет|1x/week"],
+["Открытая лаборатория колледжа|Колледждің ашық зертханасы|College open lab","lab","chem,ind,eco",8,FR,"1 р/нед|аптасына 1 рет|1x/week"],
+["Экоклуб «Зелёный Темиртау»|«Жасыл Теміртау» экоклубы|Eco club Green Temirtau","club","eco,agro",7,FR,"1 р/нед|аптасына 1 рет|1x/week"],
+["Python для школьников|Оқушыларға Python|Python for students","course","tech,media",8,PD,"2 р/нед|аптасына 2 рет|2x/week"],
+["Робототехника|Робототехника|Robotics","club","tech,ind,edu",7,FR,"2 р/нед|аптасына 2 рет|2x/week"],
+["Математика: ЕНТ и олимпиады|Математика: ҰБТ және олимпиадалар|Math: exam and olympiad prep","course","tech,ind,build,trade",9,PD,"3 р/нед|аптасына 3 рет|3x/week"],
+["Черчение и 3D-моделирование|Сызу және 3D-модельдеу|Drafting and 3D modeling","course","build,ind,tech",8,PD,"2 р/нед|аптасына 2 рет|2x/week"],
+["Школа журналистики|Журналистика мектебі|Journalism school","club","media,lang",8,FR,"1 р/нед|аптасына 1 рет|1x/week"],
+["Дебаты и основы права|Дебат және құқық негіздері|Debate and law basics","club","law,lang,edu",9,FR,"1 р/нед|аптасына 1 рет|1x/week"],
+["Финансовая грамотность|Қаржылық сауаттылық|Financial literacy","course","trade,law",8,FR,"1 р/нед|аптасына 1 рет|1x/week"],
+["Кулинарная студия|Аспаздық студия|Cooking studio","club","food",7,PD,"1 р/нед|аптасына 1 рет|1x/week"]];
+var C=CR.map(function(r,i){return{id:101+i,n:r[0],k:r[1],t:r[2].split(","),g:r[3],c:r[4],w:r[5]}});
+var Y={
+ru:{prep:"Где подготовиться (кружки и курсы)",k:{club:"кружок",course:"курс",lab:"лаборатория"},m2:function(n,g,c){return "Здравствуйте! Меня зовут "+(n||"…")+", я учусь в "+g+" классе в Темиртау. Хочу записаться на «"+c+"». Подскажите, пожалуйста, расписание и есть ли свободные места? Родители в курсе. Спасибо!"}},
+kk:{prep:"Қайда дайындалуға болады (үйірме және курс)",k:{club:"үйірме",course:"курс",lab:"зертхана"},m2:function(n,g,c){return "Сәлеметсіз бе! Менің атым "+(n||"…")+", Теміртауда "+g+"-сыныпта оқимын. «"+c+"» бағдарламасына жазылғым келеді. Кесте мен бос орын бар ма? Ата-анам біледі. Рахмет!"}},
+en:{prep:"Where to prepare (clubs and courses)",k:{club:"club",course:"course",lab:"lab"},m2:function(n,g,c){return "Hello! My name is "+(n||"…")+", I'm in grade "+g+" in Temirtau. I'd like to join \u201c"+c+"\u201d. Could you tell me the schedule and whether there are free spots? My parents know. Thank you!"}},
+tr:{prep:"Nerede hazırlanılır (kulüp ve kurslar)",k:{club:"kulüp",course:"kurs",lab:"laboratuvar"},m2:function(n,g,c){return "Merhaba! Adım "+(n||"…")+", Temirtau'da "+g+". sınıfa gidiyorum. «"+c+"» programına katılmak istiyorum. Program ve boş yer var mı? Ailem haberdar. Teşekkürler!"}},
+zh:{prep:"在哪里准备（社团和课程）",k:{club:"社团",course:"课程",lab:"实验室"},m2:function(n,g,c){return "您好！我叫"+(n||"…")+"，在捷米尔套读"+g+"年级。我想报名「"+c+"」。请问课程时间和是否还有名额？家长知情。谢谢！"}}};
+for(var l in Y)for(var k in Y[l])X[l][k]=Y[l][k];
+var LG={ru:"Языки",kk:"Тілдер",en:"Languages",tr:"Diller",zh:"语言"};for(var l in LG)X[l].i.lang=LG[l];
+function courses(){var sm=[],pt=[];S.s.forEach(function(k){sm=sm.concat(SUB[k])});
+ var e=D.filter(function(d){return d.id===S.pick})[0];if(e)pt=e.t;
+ return C.map(function(c){var m=c.t.filter(function(k){return S.t.indexOf(k)>-1}),q=c.t.filter(function(k){return sm.indexOf(k)>-1}),r=c.t.filter(function(k){return pt.indexOf(k)>-1}),u=[];
+  m.concat(q,r).forEach(function(k){if(u.indexOf(k)<0)u.push(k)});
+  return{c:c,m:u,sc:S.g>=ma(c.g)?m.length*3+q.length*2+r.length*3:-1}}).filter(function(r){return r.sc>0}).sort(function(a,b){return b.sc-a.sc}).slice(0,4)}
+var AG=[[14,15],[16,17],[18,24],[25,34],[35,45]];
+function ma(g){return Math.max(14,g+5)}
+function agel(){var a=AG.filter(function(r){return r[0]===S.g})[0]||AG[1];return a[0]+"–"+a[1]}
+var Z={
+ru:["Возраст",function(n,a,o,f,h,m){return "Здравствуйте! Меня зовут "+(n||"…")+", мне "+a+" лет, я живу в Темиртау. Мне интересно: "+o+". Можно ли попробовать формат «"+f+"» (около "+h+" ч) в удобное для вас время?"+(m?" Родители в курсе.":"")+" Спасибо!"},function(n,a,c,m){return "Здравствуйте! Меня зовут "+(n||"…")+", мне "+a+" лет, я живу в Темиртау. Хочу записаться на «"+c+"». Подскажите, пожалуйста, расписание и есть ли свободные места?"+(m?" Родители в курсе.":"")+" Спасибо!"}],
+kk:["Жас",function(n,a,o,f,h,m){return "Сәлеметсіз бе! Менің атым "+(n||"…")+", мен "+a+" жастамын, Теміртауда тұрамын. Маған қызық: "+o+". «"+f+"» форматын (шамамен "+h+" сағ) өзіңізге ыңғайлы уақытта байқап көруге бола ма?"+(m?" Ата-анам біледі.":"")+" Рахмет!"},function(n,a,c,m){return "Сәлеметсіз бе! Менің атым "+(n||"…")+", мен "+a+" жастамын, Теміртауда тұрамын. «"+c+"» бағдарламасына жазылғым келеді. Кесте мен бос орын бар ма?"+(m?" Ата-анам біледі.":"")+" Рахмет!"}],
+en:["Age",function(n,a,o,f,h,m){return "Hello! My name is "+(n||"…")+", I'm "+a+" years old and live in Temirtau. I'm interested in: "+o+". Could I try \u201c"+f+"\u201d (about "+h+" h) at a time that suits you?"+(m?" My parents know.":"")+" Thank you!"},function(n,a,c,m){return "Hello! My name is "+(n||"…")+", I'm "+a+" years old and live in Temirtau. I'd like to join \u201c"+c+"\u201d. Could you tell me the schedule and whether there are free spots?"+(m?" My parents know.":"")+" Thank you!"}],
+tr:["Yaş",function(n,a,o,f,h,m){return "Merhaba! Adım "+(n||"…")+", "+a+" yaşındayım ve Temirtau'da yaşıyorum. İlgimi çeken: "+o+". Size uygun bir zamanda «"+f+"» (yaklaşık "+h+" saat) deneyebilir miyim?"+(m?" Ailem haberdar.":"")+" Teşekkürler!"},function(n,a,c,m){return "Merhaba! Adım "+(n||"…")+", "+a+" yaşındayım ve Temirtau'da yaşıyorum. «"+c+"» programına katılmak istiyorum. Program ve boş yer var mı?"+(m?" Ailem haberdar.":"")+" Teşekkürler!"}],
+zh:["年龄",function(n,a,o,f,h,m){return "您好！我叫"+(n||"…")+"，今年"+a+"岁，住在捷米尔套。我感兴趣的是："+o+"。能否在您方便的时间体验「"+f+"」（约"+h+"小时）？"+(m?"家长知情。":"")+"谢谢！"},function(n,a,c,m){return "您好！我叫"+(n||"…")+"，今年"+a+"岁，住在捷米尔套。我想报名「"+c+"」。请问课程时间和是否还有名额？"+(m?"家长知情。":"")+"谢谢！"}]};
+for(var l in Z){T[l].grade=Z[l][0];T[l].msg=Z[l][1];X[l].m2=Z[l][2]}
+for(var l in X){Object.assign(T[l].int,X[l].i)}
+function L3(v){var a=v.split("|");return a[lang==="ru"?0:lang==="kk"?1:2]}
+var L=localStorage,lang="ru",S={g:16,t:[],s:[],h1:1,h2:10,res:null,pick:null,name:""};
+var P={};try{P=JSON.parse(L.getItem("dnr")||"{}")}catch(e){}
+function save(){try{L.setItem("dnr",JSON.stringify(P))}catch(e){}}
+function tx(){return T[lang]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function setLang(v){lang=v;document.documentElement.lang=v;draw()}
+function setG(v){S.g=v;draw()}function setR(k,v){if(k===1){S.h1=v;if(S.h2<v)S.h2=v}else{S.h2=v;if(S.h1>v)S.h1=v}document.getElementById("r1").value=S.h1;document.getElementById("r2").value=S.h2;document.getElementById("hl").textContent=S.h1+"–"+S.h2+" "+tx().hh}
+function tog(k){var i=S.t.indexOf(k);if(i>-1)S.t.splice(i,1);else if(S.t.length<3)S.t.push(k);draw()}
+function tgs(k){var i=S.s.indexOf(k);if(i>-1)S.s.splice(i,1);else if(S.s.length<2)S.s.push(k);draw()}
+function find(){
+  var sm=[];S.s.forEach(function(k){sm=sm.concat(SUB[k])});
+  S.res=D.map(function(d){var m=d.t.filter(function(k){return S.t.indexOf(k)>-1}),q=d.t.filter(function(k){return sm.indexOf(k)>-1});
+    var u=m.concat(q.filter(function(k){return m.indexOf(k)<0}));
+    var ok=S.g>=ma(d.g)&&d.h>=S.h1&&d.h<=S.h2;return{d:d,m:u,sc:ok?m.length*3+q.length*2+(d.f==="day"?1:0):-1}})
+   .filter(function(r){return r.sc>0}).sort(function(a,b){return b.sc-a.sc}).slice(0,4);
+  S.pick=null;draw()}
+function pick(id){S.pick=id;P[id]=P[id]||0;save();draw()}
+function msg(){var d=D.concat(C).filter(function(x){return x.id===S.pick})[0],t=tx();if(d.k)return X[lang].m2(S.name,agel(),L3(d.n),S.g<18);
+  var ints=S.t.map(function(k){return t.int[k]}).concat(S.s.map(function(k){return X[lang].s[k]})).join(", ");
+  return t.msg(S.name,agel(),ints,t.fmt[d.f],d.h,S.g<18)}
+function nm(v){S.name=v.slice(0,30);document.getElementById("ta").value=msg()}
+function cp(){var v=document.getElementById("ta").value;
+  if(navigator.clipboard)navigator.clipboard.writeText(v).catch(function(){});
+  document.getElementById("cb").textContent=tx().copied}
+function wa(){window.open("https://wa.me/?text="+encodeURIComponent(document.getElementById("ta").value),"_blank")}
+function adv(){if(S.pick&&P[S.pick]<3){P[S.pick]++;save();draw()}}
+function rst(){P={};save();S.pick=null;draw()}
+function draw(){var t=tx(),x=X[lang],h="";
+  document.getElementById("h1").textContent=t.h1;document.getElementById("sub").textContent=t.sub;
+  document.getElementById("warn").textContent=t.warn;document.getElementById("lg").value=lang;
+  document.getElementById("foot").textContent=t.foot;
+  h+='<div class="card"><h2>'+t.s1+'</h2><p class="mut">'+t.grade+'</p><div class="chips">';
+  AG.forEach(function(r){h+='<button class="'+(S.g===r[0]?"on":"")+'" onclick="setG('+r[0]+')">'+r[0]+'–'+r[1]+'</button>'});
+  h+='</div><p class="mut">'+t.ints+'</p><div class="chips">';
+  Object.keys(t.int).forEach(function(k){h+='<button class="'+(S.t.indexOf(k)>-1?"on":"")+'" onclick="tog(\''+k+'\')">'+t.int[k]+'</button>'});
+  h+='</div><p class="mut">'+x.subj+'</p><div class="chips">';Object.keys(x.s).forEach(function(k){h+='<button class="'+(S.s.indexOf(k)>-1?"on":"")+'" onclick="tgs(\''+k+'\')">'+x.s[k]+'</button>'});
+  h+='</div><p class="mut">'+t.hrs+': <b id="hl">'+S.h1+'–'+S.h2+' '+t.hh+'</b></p><div class="mut">'+t.from+'</div><input id="r1" type="range" min="1" max="24" value="'+S.h1+'" style="width:100%" oninput="setR(1,+this.value)"><div class="mut">'+t.to+'</div><input id="r2" type="range" min="1" max="24" value="'+S.h2+'" style="width:100%" oninput="setR(2,+this.value)">';
+  h+='<div class="row"><button class="pri" onclick="find()"'+(S.t.length||S.s.length?"":" disabled")+'>'+t.find+'</button></div></div>';
+  if(S.res){h+='<div class="card"><h2>'+t.s2+'</h2>';
+    if(!S.res.length)h+='<p>'+t.none+'</p>';
+    S.res.forEach(function(r){var d=r.d;
+      h+='<div style="border-top:1px solid var(--bd);padding:10px 0"><b>'+esc(L3(d.n))+'</b> <span class="tag">TEST</span><br><span class="tag">'+t.fmt[d.f]+'</span><span class="tag">~'+d.h+' '+t.hh+'</span><span class="tag">'+ma(d.g)+'+</span>'
+       +'<br><span class="mut">'+x.prof+': '+esc(L3(d.p))+'</span><br><span class="mut">'+t.why+': '+r.m.map(function(k){return t.int[k]}).join(", ")+'</span>'
+       +'<div class="row"><button class="'+(S.pick===d.id?"on":"")+'" onclick="pick('+d.id+')">'+t.pick+'</button></div></div>'});
+    h+='</div>'}
+  if(S.res){var cl=courses();h+='<div class="card"><h2>'+x.prep+'</h2>';
+    if(!cl.length)h+='<p>'+t.none+'</p>';
+    cl.forEach(function(r){var c=r.c;
+      h+='<div style="border-top:1px solid var(--bd);padding:10px 0"><b>'+esc(L3(c.n))+'</b> <span class="tag">TEST</span><br><span class="tag">'+x.k[c.k]+'</span><span class="tag">'+L3(c.c)+'</span><span class="tag">'+L3(c.w)+'</span><span class="tag">'+ma(c.g)+'+</span>'
+       +'<br><span class="mut">'+t.why+': '+r.m.map(function(k){return t.int[k]}).join(", ")+'</span>'
+       +'<div class="row"><button class="'+(S.pick===c.id?"on":"")+'" onclick="pick('+c.id+')">'+t.pick+'</button></div></div>'});
+    h+='</div>'}
+  if(S.pick){h+='<div class="card"><h2>'+t.s3+'</h2><input type="text" maxlength="30" placeholder="'+t.name+'" value="'+esc(S.name)+'" oninput="nm(this.value)">'
+    +'<textarea id="ta" style="margin-top:8px">'+esc(msg())+'</textarea>'
+    +'<div class="row"><button id="cb" onclick="cp()">'+t.copy+'</button><button class="pri" onclick="wa()">'+t.wa+'</button></div>'
+    +'<h2 style="margin-top:14px">'+t.s4+'</h2><div class="chips">';
+    t.st.forEach(function(s,i){h+='<button class="'+(P[S.pick]>=i?"on":"")+'" '+(i===P[S.pick]+1?'onclick="adv()"':'')+'>'+s+'</button>'});
+    h+='</div></div>'}
+  document.getElementById("app").innerHTML=h;
+  var c=0;for(var k in P)if(P[k]>=1)c++;
+  document.getElementById("metric").innerHTML='<h2>'+t.mt+'</h2><p>'+t.mdef+'</p><p class="mut">'+t.base+'<br>'+t.target+'</p><p class="mut">'+t.now+':</p><div class="big">'+c+'</div><div class="row"><button onclick="rst()">'+t.reset+'</button></div>';
+}
+draw();
+</script>
+</body>
+</html>
